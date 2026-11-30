@@ -112,11 +112,22 @@ class ApplicationState extends ChangeNotifier{
           );
     } catch (error, stackTrace) {
       _reportError('Firebase initialization', error, stackTrace);
+    } finally {
+      if (!completedLoad.isCompleted) {
+        completedLoad.complete();
+      }
     }
 
   }
 
-  Future<void> writeArtifact(Artifact artifact) async {
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_authSubscription?.cancel() ?? Future<void>.value());
+    unawaited(_artifactSubscription?.cancel() ?? Future<void>.value());
+    super.dispose();
+  }
+
   Future<void> _requireAdmin() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
