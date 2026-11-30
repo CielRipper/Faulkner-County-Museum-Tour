@@ -8,7 +8,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:faulkner_county_museum_tour/objects/account.dart';
 
 import 'storage.dart';
 
@@ -26,7 +25,6 @@ class ApplicationState extends ChangeNotifier{
   String? get errorMessage => _errorMessage;
 
   StreamSubscription<User?>? _authSubscription;
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _profilesSubscription;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _artifactSubscription;
 
   bool _disposed = false;
@@ -53,30 +51,6 @@ class ApplicationState extends ChangeNotifier{
           _reportError('Authentication', error, stackTrace);
         },
       );
-
-      _profilesSubscription = FirebaseFirestore.instance
-        .collection('accounts')
-        .snapshots()
-        .listen(
-          (snapshot) {
-            try {
-              final tempData = <String, Account>{};
-              for (final document in snapshot.docs) {
-                final data = document.data();
-                tempData[document.id] = Account(
-                  admin: false,
-                );
-              }
-              Storage.data.accounts = tempData;
-              notifyListeners();
-            } catch(error, stackTrace){
-              _reportError('Accounts data failure', error, stackTrace);
-            }
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            _reportError('Accounts', error, stackTrace);
-          },
-        );
 
         _artifactSubscription = FirebaseFirestore.instance
           .collection('rooms')
@@ -143,6 +117,27 @@ class ApplicationState extends ChangeNotifier{
   }
 
   Future<void> writeArtifact(Artifact artifact) async {
+  Future<void> _requireAdmin() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw FirebaseException(
+        plugin: 'firebase_auth',
+        code: 'unauthenticated',
+        message: 'Sign in required',
+      );
+    }
+    final token = await user.getIdTokenResult(true);
+    if (token.claims?['admin'] != true) {
+      throw FirebaseException(
+        plugin: 'firebase_auth',
+        code: 'permission-denied',
+        message: 'Admin access required',
+      );
+    }
+  }
+
+  Future<void> writeArtifact(Artifact artifact, {String? oldRoom}) async {
+    await _requireAdmin();
     final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(artifact.room);
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
@@ -201,6 +196,7 @@ class ApplicationState extends ChangeNotifier{
   }
 
   Future<void> clearCollection(String path) async {
+    await _requireAdmin();
     final instance = FirebaseFirestore.instance;
     final batch = instance.batch();
     var snapshots = await instance.collection(path).get();
