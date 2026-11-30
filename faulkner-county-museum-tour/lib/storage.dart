@@ -105,6 +105,10 @@ class Data{
     }
   }
 
+  void dumpLocal(){
+    Storage.appState!.dumpLocalData(this);
+  }
+
   void dumpTestData(){
     rooms = {};
     artifacts = {};

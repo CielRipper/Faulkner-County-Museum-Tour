@@ -98,7 +98,7 @@ class ApplicationState extends ChangeNotifier{
                     );
                     tempArtifacts[tempArtifact.name] = tempArtifact;
                     tempArtifactsByRef[artifact['reference']] = tempArtifact;
-                    tempRoom.artifacts.add(tempArtifact.name);
+                    tempRoom.artifacts.insert(artifact['index']??0, tempArtifact.name);
                   }
                   tempRooms[document.id] = tempRoom;
                 }
@@ -139,6 +139,7 @@ class ApplicationState extends ChangeNotifier{
         'description': artifact.description,
         'name': artifact.name,
         'reference': artifact.ref ?? -1,
+        'index': Storage.data.roomOfArtifact(artifact.name)?.artifacts.indexOf(artifact.name),
       };
 
       final existingIndex = artifacts.indexWhere(
@@ -157,6 +158,30 @@ class ApplicationState extends ChangeNotifier{
       );
     });
   }
+
+  Future<void> clearCollection(String path) async {
+    final instance = FirebaseFirestore.instance;
+    final batch = instance.batch();
+    var snapshots = await instance.collection(path).get();
+    
+    for (var doc in snapshots.docs) {
+      batch.delete(doc.reference);
+    }
+    
+    await batch.commit();
+  }
+
+  Future<void> writeAll(Data data) async{
+    for(Artifact artifact in data.artifacts.values){
+      await writeArtifact(artifact);
+    }
+  }
+
+  Future<void> dumpLocalData(Data data) async{
+    await clearCollection('rooms');
+    await writeAll(data);
+  }
+
 
 
   void _reportError(String source, Object error, StackTrace stackTrace) {
