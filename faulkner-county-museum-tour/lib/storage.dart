@@ -93,15 +93,24 @@ class Data{
     }
     artifactsByRef[ref] = artifact;
     artifact.ref = ref;
+    if (Storage.appState != null) {
+      Storage.appState!.writeArtifact(artifact);
+    }
   }
   void removeReference({Artifact? artifact, int? ref}){
+    Artifact? changedArtifact;
     if(artifact != null && artifactsByRef.containsKey(artifact.ref)){
       artifactsByRef.remove(artifact.ref);
       artifact.ref = null;
+      changedArtifact = artifact;
     }
     else if(ref != null && artifactsByRef.containsKey(ref)){
-      artifactsByRef[ref]!.ref = null;
+      changedArtifact = artifactsByRef[ref];
+      changedArtifact!.ref = null;
       artifactsByRef.remove(ref);
+    }
+    if (changedArtifact != null && Storage.appState != null) {
+      Storage.appState!.writeArtifact(changedArtifact);
     }
   }
 
