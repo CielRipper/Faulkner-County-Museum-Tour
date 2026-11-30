@@ -146,6 +146,28 @@ class ApplicationState extends ChangeNotifier{
     final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(artifact.room);
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
+      if (oldRoom != null && oldRoom != artifact.room) {
+        final oldRoomDoc = FirebaseFirestore.instance.collection('rooms').doc(oldRoom);
+        final oldSnapshot = await transaction.get(oldRoomDoc);
+        final oldExisting = oldSnapshot.data()?['artifacts'];
+        final oldArtifacts = oldExisting is Iterable
+            ? List<Map<String, dynamic>>.from(
+                oldExisting.map((item) => Map<String, dynamic>.from(item as Map)),
+              )
+            : <Map<String, dynamic>>[];
+        oldArtifacts.removeWhere((item) => item['name'] == artifact.name);
+
+        if (Storage.data.rooms.containsKey(oldRoom) && oldArtifacts.isNotEmpty) {
+          transaction.set(
+            oldRoomDoc,
+            {'artifacts': oldArtifacts},
+            SetOptions(merge: true),
+          );
+        } else {
+          transaction.delete(oldRoomDoc);
+        }
+      }
+
       final snapshot = await transaction.get(roomDoc);
       final existing = snapshot.data()?['artifacts'];
       final artifacts = existing is Iterable
