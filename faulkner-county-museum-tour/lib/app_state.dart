@@ -90,15 +90,34 @@ class ApplicationState extends ChangeNotifier{
                 for(final document in snapshot.docs){
                   final data = document.data();
                   final tempRoom = Room(name: document.id);
-                  for(final Map<String, dynamic> artifact in data['artifacts']){
-                    final tempArtifact = Artifact(
-                      description: artifact['description'],
-                      name: artifact['name'],
-                      room: document.id,
-                    );
-                    tempArtifacts[tempArtifact.name] = tempArtifact;
-                    tempArtifactsByRef[artifact['reference']] = tempArtifact;
-                    tempRoom.artifacts.insert(artifact['index']??0, tempArtifact.name);
+                  final artifactsData = data['artifacts'];
+                  if(artifactsData is List){
+                    for(final artifact in artifactsData){
+                      if(artifact is Map){
+                        final artifactName = artifact['name'];
+                        final artifactDescription = artifact['description'];
+                        if(artifactName is String && artifactDescription is String){
+                          final tempArtifact = Artifact(
+                            description: artifactDescription,
+                            name: artifactName,
+                            room: document.id,
+                          );
+                          tempArtifacts[tempArtifact.name] = tempArtifact;
+                          final reference = artifact['reference'];
+                          if(reference is int && reference >= 0){
+                            tempArtifactsByRef[reference] = tempArtifact;
+                            tempArtifact.ref = reference;
+                          }
+                          final index = artifact['index'];
+                          final insertIndex = index is int && index >= 0
+                              ? (index > tempRoom.artifacts.length
+                                  ? tempRoom.artifacts.length
+                                  : index)
+                              : tempRoom.artifacts.length;
+                          tempRoom.artifacts.insert(insertIndex, tempArtifact.name);
+                        }
+                      }
+                    }
                   }
                   tempRooms[document.id] = tempRoom;
                 }
