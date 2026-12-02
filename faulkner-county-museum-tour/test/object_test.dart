@@ -130,5 +130,5 @@ class _TestApplicationState extends ApplicationState {
   Future<void> init() async {}
 
   @override
-  Future<void> writeArtifact(Artifact artifact) async {}
+  Future<void> writeArtifact(Artifact artifact, {String? oldRoom}) async {}
 }

@@ -8,7 +8,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:faulkner_county_museum_tour/objects/account.dart';
 
 import 'storage.dart';
 
@@ -26,7 +25,6 @@ class ApplicationState extends ChangeNotifier{
   String? get errorMessage => _errorMessage;
 
   StreamSubscription<User?>? _authSubscription;
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _profilesSubscription;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _artifactSubscription;
 
   bool _disposed = false;
@@ -54,30 +52,6 @@ class ApplicationState extends ChangeNotifier{
         },
       );
 
-      _profilesSubscription = FirebaseFirestore.instance
-        .collection('accounts')
-        .snapshots()
-        .listen(
-          (snapshot) {
-            try {
-              final tempData = <String, Account>{};
-              for (final document in snapshot.docs) {
-                final data = document.data();
-                tempData[document.id] = Account(
-                  admin: false,
-                );
-              }
-              Storage.data.accounts = tempData;
-              notifyListeners();
-            } catch(error, stackTrace){
-              _reportError('Accounts data failure', error, stackTrace);
-            }
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            _reportError('Accounts', error, stackTrace);
-          },
-        );
-
         _artifactSubscription = FirebaseFirestore.instance
           .collection('rooms')
           .snapshots()
@@ -90,15 +64,34 @@ class ApplicationState extends ChangeNotifier{
                 for(final document in snapshot.docs){
                   final data = document.data();
                   final tempRoom = Room(name: document.id);
-                  for(final Map<String, dynamic> artifact in data['artifacts']){
-                    final tempArtifact = Artifact(
-                      description: artifact['description'],
-                      name: artifact['name'],
-                      room: document.id,
-                    );
-                    tempArtifacts[tempArtifact.name] = tempArtifact;
-                    tempArtifactsByRef[artifact['reference']] = tempArtifact;
-                    tempRoom.artifacts.add(tempArtifact.name);
+                  final artifactsData = data['artifacts'];
+                  if(artifactsData is List){
+                    for(final artifact in artifactsData){
+                      if(artifact is Map){
+                        final artifactName = artifact['name'];
+                        final artifactDescription = artifact['description'];
+                        if(artifactName is String && artifactDescription is String){
+                          final tempArtifact = Artifact(
+                            description: artifactDescription,
+                            name: artifactName,
+                            room: document.id,
+                          );
+                          tempArtifacts[tempArtifact.name] = tempArtifact;
+                          final reference = artifact['reference'];
+                          if(reference is int && reference >= 0){
+                            tempArtifactsByRef[reference] = tempArtifact;
+                            tempArtifact.ref = reference;
+                          }
+                          final index = artifact['index'];
+                          final insertIndex = index is int && index >= 0
+                              ? (index > tempRoom.artifacts.length
+                                  ? tempRoom.artifacts.length
+                                  : index)
+                              : tempRoom.artifacts.length;
+                          tempRoom.artifacts.insert(insertIndex, tempArtifact.name);
+                        }
+                      }
+                    }
                   }
                   tempRooms[document.id] = tempRoom;
                 }
@@ -119,14 +112,68 @@ class ApplicationState extends ChangeNotifier{
           );
     } catch (error, stackTrace) {
       _reportError('Firebase initialization', error, stackTrace);
+    } finally {
+      if (!completedLoad.isCompleted) {
+        completedLoad.complete();
+      }
     }
 
   }
 
-  Future<void> writeArtifact(Artifact artifact) async {
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_authSubscription?.cancel() ?? Future<void>.value());
+    unawaited(_artifactSubscription?.cancel() ?? Future<void>.value());
+    super.dispose();
+  }
+
+  Future<void> _requireAdmin() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw FirebaseException(
+        plugin: 'firebase_auth',
+        code: 'unauthenticated',
+        message: 'Sign in required',
+      );
+    }
+    final token = await user.getIdTokenResult(true);
+    if (token.claims?['admin'] != true) {
+      throw FirebaseException(
+        plugin: 'firebase_auth',
+        code: 'permission-denied',
+        message: 'Admin access required',
+      );
+    }
+  }
+
+  Future<void> writeArtifact(Artifact artifact, {String? oldRoom}) async {
+    await _requireAdmin();
     final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(artifact.room);
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
+      if (oldRoom != null && oldRoom != artifact.room) {
+        final oldRoomDoc = FirebaseFirestore.instance.collection('rooms').doc(oldRoom);
+        final oldSnapshot = await transaction.get(oldRoomDoc);
+        final oldExisting = oldSnapshot.data()?['artifacts'];
+        final oldArtifacts = oldExisting is Iterable
+            ? List<Map<String, dynamic>>.from(
+                oldExisting.map((item) => Map<String, dynamic>.from(item as Map)),
+              )
+            : <Map<String, dynamic>>[];
+        oldArtifacts.removeWhere((item) => item['name'] == artifact.name);
+
+        if (Storage.data.rooms.containsKey(oldRoom) && oldArtifacts.isNotEmpty) {
+          transaction.set(
+            oldRoomDoc,
+            {'artifacts': oldArtifacts},
+            SetOptions(merge: true),
+          );
+        } else {
+          transaction.delete(oldRoomDoc);
+        }
+      }
+
       final snapshot = await transaction.get(roomDoc);
       final existing = snapshot.data()?['artifacts'];
       final artifacts = existing is Iterable
@@ -139,6 +186,7 @@ class ApplicationState extends ChangeNotifier{
         'description': artifact.description,
         'name': artifact.name,
         'reference': artifact.ref ?? -1,
+        'index': Storage.data.roomOfArtifact(artifact.name)?.artifacts.indexOf(artifact.name),
       };
 
       final existingIndex = artifacts.indexWhere(
@@ -157,6 +205,31 @@ class ApplicationState extends ChangeNotifier{
       );
     });
   }
+
+  Future<void> clearCollection(String path) async {
+    await _requireAdmin();
+    final instance = FirebaseFirestore.instance;
+    final batch = instance.batch();
+    var snapshots = await instance.collection(path).get();
+    
+    for (var doc in snapshots.docs) {
+      batch.delete(doc.reference);
+    }
+    
+    await batch.commit();
+  }
+
+  Future<void> writeAll(Data data) async{
+    for(Artifact artifact in data.artifacts.values){
+      await writeArtifact(artifact);
+    }
+  }
+
+  Future<void> dumpLocalData(Data data) async{
+    await clearCollection('rooms');
+    await writeAll(data);
+  }
+
 
 
   void _reportError(String source, Object error, StackTrace stackTrace) {

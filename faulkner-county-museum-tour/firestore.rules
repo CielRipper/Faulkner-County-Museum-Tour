@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    match /rooms/{room} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+          && request.resource.data.keys().hasOnly(['artifacts'])
+          && request.resource.data.artifacts is list;
+      allow delete: if isAdmin();
+    }
+  }
+}
