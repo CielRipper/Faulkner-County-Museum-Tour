@@ -11,6 +11,7 @@ class MuseumImage extends StatelessWidget {
     this.width,
     this.iconSize = 40,
     this.borderRadius = BorderRadius.zero,
+    this.reference,
   });
 
   final String? path;
@@ -18,6 +19,7 @@ class MuseumImage extends StatelessWidget {
   final double? width;
   final double iconSize;
   final BorderRadius borderRadius;
+  final String? reference;
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +28,13 @@ class MuseumImage extends StatelessWidget {
       width: width,
       color: MuseumColors.placeholder,
       alignment: Alignment.center,
-      child: Icon(Icons.image_outlined,
-          size: iconSize, color: MuseumColors.muted),
+      child: Image.asset(
+        "assets/images/${reference}.png",
+        height: height,
+        width: width,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+      ),
     );
 
     return ClipRRect(

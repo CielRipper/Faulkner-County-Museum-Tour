@@ -42,7 +42,7 @@ class ArtifactScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   /// Placeholder until we have artifact photos.
-                  const MuseumImage(height: 140, iconSize: 48),
+                  MuseumImage(height: 140, iconSize: 48, reference: artifact.ref.toString()),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                     child: Row(
