@@ -10,14 +10,17 @@ class Artifact{
   int? ref;
 
   void moveTo(String newRoomID){
-    removeFrom(room);
+    final oldRoomID = room;
+    removeFrom(oldRoomID);
     addTo(newRoomID);
     room = newRoomID;
+    if (Storage.appState != null) {
+      Storage.appState!.writeArtifact(this, oldRoom: oldRoomID);
+    }
   }
 
   removeFrom(String oldRoomID){
     Storage.data.rooms[oldRoomID]?.artifacts.remove(name);
-    addTo("Unassigned");
   }
 
   void addTo(String newRoomID){
