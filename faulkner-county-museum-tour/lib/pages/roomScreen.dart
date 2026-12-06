@@ -63,7 +63,7 @@ class _RoomCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             /// Placeholder until we have room photos.
-            const MuseumImage(height: 140, iconSize: 48),
+            MuseumImage(height: 140, iconSize: 48, reference: room.imageRef??0),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
               child: Row(
