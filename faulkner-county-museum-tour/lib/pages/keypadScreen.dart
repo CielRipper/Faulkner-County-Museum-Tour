@@ -85,9 +85,9 @@ class _KeypadScreenState extends State<KeypadScreen> {
                   _NumberDisplay(entered: _entered, maxDigits: maxDigits),
                   const SizedBox(height: 24),
                   for (final row in const [
-                    ['7', '8', '9'],
-                    ['4', '5', '6'],
                     ['1', '2', '3'],
+                    ['4', '5', '6'],
+                    ['7', '8', '9'],
                   ]) ...[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -109,6 +109,7 @@ class _KeypadScreenState extends State<KeypadScreen> {
                         key: const Key('keypad_backspace'),
                         icon: Icons.backspace_outlined,
                         onTap: _backspace,
+                        color: MuseumColors.maroon,
                       ),
                       _KeyButton(
                         key: const Key('keypad_0'),
@@ -184,6 +185,7 @@ class _KeyButton extends StatelessWidget {
     this.icon,
     required this.onTap,
     this.filled = false,
+    this.color,
   });
 
   final String? label;
@@ -191,10 +193,14 @@ class _KeyButton extends StatelessWidget {
   final VoidCallback onTap;
   final bool filled;
 
+  /// Optional background color (used to make backspace red).
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
-    final background = filled ? MuseumColors.green : Colors.white;
-    final foreground = filled ? Colors.white : MuseumColors.maroon;
+    final background = color ?? (filled ? MuseumColors.green : Colors.white);
+    final foreground =
+        (filled || color != null) ? Colors.white : MuseumColors.maroon;
 
     return SizedBox(
       width: 76,
