@@ -31,7 +31,7 @@ class MuseumImage extends StatelessWidget {
       child: Image.asset(
         "assets/images/${reference}.png",
         height: height,
-        width: width,
+        width: width ?? double.infinity,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
       ),
