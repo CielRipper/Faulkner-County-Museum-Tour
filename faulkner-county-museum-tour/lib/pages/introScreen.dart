@@ -30,6 +30,33 @@ class IntroScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const _InfoCard(
+                        icon: Icons.help_outline,
+                        title: 'How the Tour Works',
+                        child: Column(
+                          children: [
+                            _StepRow(
+                              number: '1',
+                              icon: Icons.dialpad,
+                              text: 'Type the number on an exhibit sign to '
+                                  'jump straight to that artifact.',
+                            ),
+                            _StepRow(
+                              number: '2',
+                              icon: Icons.meeting_room_outlined,
+                              text: 'Or browse the museum room by room, '
+                                  'from the front of the museum to the back.',
+                            ),
+                            _StepRow(
+                              number: '3',
+                              icon: Icons.arrow_forward,
+                              text: 'Read about each artifact and tap Next '
+                                  'to follow the tour.',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       _InfoCard(
                         icon: Icons.account_balance_outlined,
                         title: 'About the Museum',
@@ -65,33 +92,6 @@ class IntroScreen extends StatelessWidget {
                                   fontStyle: FontStyle.italic,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const _InfoCard(
-                        icon: Icons.help_outline,
-                        title: 'How the Tour Works',
-                        child: Column(
-                          children: [
-                            _StepRow(
-                              number: '1',
-                              icon: Icons.dialpad,
-                              text: 'Type the number on an exhibit sign to '
-                                  'jump straight to that artifact.',
-                            ),
-                            _StepRow(
-                              number: '2',
-                              icon: Icons.meeting_room_outlined,
-                              text: 'Or browse the museum room by room, '
-                                  'from the front of the museum to the back.',
-                            ),
-                            _StepRow(
-                              number: '3',
-                              icon: Icons.arrow_forward,
-                              text: 'Read about each artifact and tap Next '
-                                  'to follow the tour.',
                             ),
                           ],
                         ),

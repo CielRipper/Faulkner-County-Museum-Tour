@@ -30,18 +30,38 @@ class ArtifactScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final artifact = artifacts[index];
 
+          // Same layout as the room cards: photo on top, name below.
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: MuseumImage(width: 40, height: 40, iconSize: 24, reference: artifact.ref.toString(),),
-              title: Text(artifact.name),
-              trailing: const Icon(
-                Icons.chevron_right,
-                color: MuseumColors.green,
-              ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
               onTap: () {
                 showArtifactPopup(context, artifact);
               },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  /// Placeholder until we have artifact photos.
+                  MuseumImage(height: 140, iconSize: 48, reference: artifact.ref.toString()),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            artifact.name,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: MuseumColors.green,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
