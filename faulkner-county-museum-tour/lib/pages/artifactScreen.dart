@@ -33,7 +33,7 @@ class ArtifactScreen extends StatelessWidget {
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
             child: ListTile(
-              leading: MuseumImage(width: 40, height: 40, iconSize: 24, reference: artifact.ref,),
+              leading: MuseumImage(width: 40, height: 40, iconSize: 24, reference: artifact.ref.toString(),),
               title: Text(artifact.name),
               trailing: const Icon(
                 Icons.chevron_right,

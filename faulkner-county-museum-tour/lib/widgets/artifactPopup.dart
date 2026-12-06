@@ -46,7 +46,7 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // placeholder until we have real photos
-              Center(child: MuseumImage(width: 200, height: 150, reference:artifact.ref??0)),
+              Center(child: MuseumImage(width: 200, height: 150, reference:artifact.ref.toString())),
               const SizedBox(height: 16),
               Text(artifact.description),
             ],

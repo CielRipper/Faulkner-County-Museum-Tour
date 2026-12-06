@@ -19,7 +19,7 @@ class MuseumImage extends StatelessWidget {
   final double? width;
   final double iconSize;
   final BorderRadius borderRadius;
-  final int? reference;
+  final String? reference;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class MuseumImage extends StatelessWidget {
       color: MuseumColors.placeholder,
       alignment: Alignment.center,
       child: Image.asset(
-        "assets/images/${(reference).toString()}.png",
+        "assets/images/${reference}.png",
         height: height,
         width: width,
         fit: BoxFit.cover,
