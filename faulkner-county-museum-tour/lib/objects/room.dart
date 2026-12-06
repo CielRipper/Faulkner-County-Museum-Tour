@@ -2,10 +2,11 @@ import 'package:faulkner_county_museum_tour/objects/artifact.dart';
 
 class Room{
 
-  Room({required this.name}): artifacts = [];
+  Room({required this.name, this.index}): artifacts = [];
 
   final String name;
   final List<String> artifacts; // order matters here, as it will define the path 
+  int? index;
 
   bool addArtifact(String artifactName){
     if(artifacts.contains(artifactName)){

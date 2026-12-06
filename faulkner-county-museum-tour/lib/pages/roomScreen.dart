@@ -19,6 +19,7 @@ class RoomScreen extends StatelessWidget {
     final List<Room> rooms = Storage.data.rooms.values
         .where((room) => room.name != 'Unassigned')
         .toList();
+    rooms.sort((a, b) => a.index!.compareTo(b.index!),);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Faulkner County Museum')

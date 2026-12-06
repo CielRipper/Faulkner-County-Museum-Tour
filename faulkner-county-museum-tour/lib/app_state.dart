@@ -65,6 +65,7 @@ class ApplicationState extends ChangeNotifier{
                   final data = document.data();
                   final tempRoom = Room(name: document.id);
                   final artifactsData = data['artifacts'];
+                  tempRoom.index = data['index'];
                   if(artifactsData is List){
                     for(final artifact in artifactsData){
                       if(artifact is Map){
@@ -200,7 +201,8 @@ class ApplicationState extends ChangeNotifier{
 
       transaction.set(
         roomDoc,
-        {'artifacts': artifacts},
+        {'artifacts': artifacts,
+        'index' : Storage.data.rooms[artifact.room]!.index!},
         SetOptions(merge: true),
       );
     });
