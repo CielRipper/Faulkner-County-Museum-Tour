@@ -53,6 +53,8 @@ class ArtifactScreen extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
+                        // the number on the exhibit sign
+                        if (artifact.ref != null) Text('Exhibit #${artifact.ref}'),
                         const Icon(
                           Icons.chevron_right,
                           color: MuseumColors.green,
@@ -69,7 +71,17 @@ class ArtifactScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(room.name)),
+      appBar: AppBar(
+        title: Text(room.name),
+        actions: [
+          // go to the next room, hidden in the last room
+          if (findNextRoom(room.name).isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.arrow_forward, size: 32),
+              onPressed: () => showRoomChangePopup(context, findNextRoom(room.name)),
+            ),
+        ],
+      ),
       body: body,
     );
   }
