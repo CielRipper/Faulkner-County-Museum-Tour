@@ -1,3 +1,4 @@
+import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
@@ -12,6 +13,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _adminBoxController = TextEditingController();
   String? _errorMessage;
   bool _loading = false;
 
@@ -19,7 +21,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _adminBoxController.dispose();
     super.dispose();
+  }
+
+  void addAdmin(String email){
+    Storage.data.addAdmin(email);
   }
 
   Future<void> _signIn() async {
@@ -86,6 +93,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                       child: const Text('Sign Out'),
                     ),
+                    if (Storage.data.isAdmin)
+                      TextField(
+                        controller: _adminBoxController,
+                        decoration: const InputDecoration(labelText: 'Email of New Admin'),
+                        onSubmitted: (_) => {
+                          addAdmin(_adminBoxController.text.toLowerCase()),
+                          _adminBoxController.text = "",
+                        },
+                      ),
                   ],
                 )
               : Column(

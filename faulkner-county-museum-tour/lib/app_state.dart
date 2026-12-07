@@ -44,7 +44,7 @@ class ApplicationState extends ChangeNotifier{
           Storage.data.loggedIn = loggedIn;
           if(_loggedIn) {
             Storage.data.currentUserID = user!.uid;
-            final account = await FirebaseFirestore.instance.collection('accounts').doc(user.email).get();
+            final account = await FirebaseFirestore.instance.collection('accounts').doc(user.email?.toLowerCase()).get();
             isAdmin = account.data()?['admin'] == true;
             Storage.data.isAdmin = isAdmin;
           } else {
