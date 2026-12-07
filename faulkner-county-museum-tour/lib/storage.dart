@@ -11,7 +11,7 @@ class Storage{
 }
 
 class Data{
-  Data() : artifacts={}, rooms={}, artifactsByRef={}, accounts={}, loggedIn = false;
+  Data() : artifacts={}, rooms={}, artifactsByRef={}, accounts={}, loggedIn = false, isAdmin = false;
 
   Map<String, Artifact> artifacts;
   Map<int, Artifact> artifactsByRef;
@@ -19,6 +19,7 @@ class Data{
   Map<String, Account> accounts;
   bool loggedIn;
   String? currentUserID;
+  bool isAdmin;
 
   Room? createRoom(String name){
     if(rooms.containsKey(name)){
@@ -116,6 +117,10 @@ class Data{
 
   void dumpLocal(){
     Storage.appState!.dumpLocalData(this);
+  }
+
+  void addAdmin(String email){
+    Storage.appState!.addAdmin(email);
   }
 
   void dumpTestData(){

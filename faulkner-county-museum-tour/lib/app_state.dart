@@ -21,6 +21,8 @@ class ApplicationState extends ChangeNotifier{
   bool _loggedIn = false;
   bool get loggedIn => _loggedIn;
 
+  bool isAdmin = false;
+
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
@@ -37,13 +39,18 @@ class ApplicationState extends ChangeNotifier{
 
       //FirebaseUIAuth.configureProviders([EmailAuthProvider()]);
       _authSubscription = FirebaseAuth.instance.userChanges().listen(
-        (user) {
+        (user) async {
           _loggedIn = user != null;
           Storage.data.loggedIn = loggedIn;
           if(_loggedIn) {
             Storage.data.currentUserID = user!.uid;
+            final account = await FirebaseFirestore.instance.collection('accounts').doc(user.email).get();
+            isAdmin = account.data()?['admin'] == true;
+            Storage.data.isAdmin = isAdmin;
           } else {
             Storage.data.currentUserID = null;
+            isAdmin = false;
+            Storage.data.isAdmin = false;
           }
           notifyListeners();
         },
@@ -138,14 +145,21 @@ class ApplicationState extends ChangeNotifier{
         message: 'Sign in required',
       );
     }
-    final token = await user.getIdTokenResult(true);
-    if (token.claims?['admin'] != true) {
+    final accountStatus = await FirebaseFirestore.instance.collection('accounts').doc(user.email).get();
+    if (accountStatus.data()?['admin'] != true) {
       throw FirebaseException(
         plugin: 'firebase_auth',
         code: 'permission-denied',
         message: 'Admin access required',
       );
     }
+  }
+  
+
+  Future<void> addAdmin(String email) async{
+    await FirebaseFirestore.instance.collection('accounts').doc(email).set({
+      'admin' : true,
+    }, SetOptions(merge: true));
   }
 
   Future<void> writeArtifact(Artifact artifact, {String? oldRoom}) async {

@@ -33,21 +33,23 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      final token = await credential.user?.getIdTokenResult(true);
-      if (token?.claims?['admin'] != true) {
-        await FirebaseAuth.instance.signOut();
-        throw FirebaseAuthException(
-          code: 'permission-denied',
-          message: 'This account does not have moderator access.',
-        );
-      }
       if (mounted) {
         Navigator.of(context).pop();
       }
     } on FirebaseAuthException catch (error) {
       if (mounted) {
+        if(error.code == "invalid-credential"){
+            try {
+              final newCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: _emailController.text.trim(), password: _passwordController.text);
+            } on FirebaseAuthException catch (createError){
+              _errorMessage = createError.message ?? 'Unable to sign in.';
+            }
+          }
+          else{
+            _errorMessage = error.message ?? 'Unable to sign in.';
+          }
         setState(() {
-          _errorMessage = error.message ?? 'Unable to sign in.';
+          
         });
       }
     } finally {
