@@ -125,6 +125,18 @@ class Data{
     Storage.appState!.writeArtifact(artifact);
   }
 
+  void editRoomTitle(Room room, String title){ //replaces old room entirely
+    List<Artifact> artifactsToChange = artifactsOfRoom(room.name);
+    if(!rooms.keys.contains(title)){
+      createRoom(title);
+    }
+    for (Artifact a in artifactsToChange){
+      a.room = title;
+      Storage.appState!.writeArtifact(a);
+    }
+    destroyRoom(room.name);
+  }
+
   // void dumpLocal(){
   //   Storage.appState!.dumpLocalData(this);
   // }
