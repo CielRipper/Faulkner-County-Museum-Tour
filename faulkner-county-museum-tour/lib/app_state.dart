@@ -235,16 +235,16 @@ class ApplicationState extends ChangeNotifier{
     await batch.commit();
   }
 
-  Future<void> writeAll(Data data) async{
-    for(Artifact artifact in data.artifacts.values){
-      await writeArtifact(artifact);
-    }
-  }
+  // Future<void> writeAll(Data data) async{
+  //   for(Artifact artifact in data.artifacts.values){
+  //     await writeArtifact(artifact);
+  //   }
+  // }
 
-  Future<void> dumpLocalData(Data data) async{
-    await clearCollection('rooms');
-    await writeAll(data);
-  }
+  // Future<void> dumpLocalData(Data data) async{
+  //   await clearCollection('rooms');
+  //   await writeAll(data);
+  // }
 
 
 

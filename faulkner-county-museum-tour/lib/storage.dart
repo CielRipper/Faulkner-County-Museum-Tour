@@ -115,9 +115,19 @@ class Data{
     }
   }
 
-  void dumpLocal(){
-    Storage.appState!.dumpLocalData(this);
+  void editTitle(Artifact artifact, String title){
+    artifact.name = title;
+    Storage.appState!.writeArtifact(artifact);
   }
+
+  void editDescription(Artifact artifact, String desc){
+    artifact.description = desc;
+    Storage.appState!.writeArtifact(artifact);
+  }
+
+  // void dumpLocal(){
+  //   Storage.appState!.dumpLocalData(this);
+  // }
 
   void addAdmin(String email){
     Storage.appState!.addAdmin(email);
