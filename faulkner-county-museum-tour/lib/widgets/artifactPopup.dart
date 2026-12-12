@@ -5,6 +5,19 @@ import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
 import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 
+/// Finds the next room after [roomName] that has artifacts.
+/// Returns '' if there isn't one.
+String findNextRoom(String roomName) {
+  final roomNames = Storage.data.rooms.keys.toList();
+  for (int r = roomNames.indexOf(roomName) + 1; r < roomNames.length; r++) {
+    final name = roomNames[r];
+    if (name != 'Unassigned' && Storage.data.artifactsOfRoom(name).isNotEmpty) {
+      return name;
+    }
+  }
+  return '';
+}
+
 /// Popup that shows an artifact's pictures and description.
 void showArtifactPopup(BuildContext context, Artifact artifact) {
   // find where this artifact is in its room so we know what comes next
@@ -15,14 +28,7 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
   // on the last artifact, find the next room that has artifacts
   String nextRoom = '';
   if (!hasNext) {
-    final roomNames = Storage.data.rooms.keys.toList();
-    for (int r = roomNames.indexOf(artifact.room) + 1; r < roomNames.length; r++) {
-      final name = roomNames[r];
-      if (name != 'Unassigned' && Storage.data.artifactsOfRoom(name).isNotEmpty) {
-        nextRoom = name;
-        break;
-      }
-    }
+    nextRoom = findNextRoom(artifact.room);
   }
 
   showDialog(
@@ -48,14 +54,32 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
               // placeholder until we have real photos
               Center(child: MuseumImage(width: 200, height: 150, reference:artifact.ref.toString())),
               const SizedBox(height: 16),
+              // the number on the exhibit sign
+              if (artifact.ref != null)
+                Text('Exhibit #${artifact.ref}', style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(artifact.description),
             ],
           ),
         ),
+        actionsAlignment: MainAxisAlignment.center,
         actions: [
+          // back to the previous artifact
+          if (i > 0)
+            OutlinedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                showArtifactPopup(context, roomArtifacts[i - 1]);
+              },
+              child: const Icon(Icons.arrow_back, size: 32, color: MuseumColors.green),
+            ),
+          // greyed out on the first artifact (null means it can't be pressed)
+          if (i == 0)
+            const OutlinedButton(
+              onPressed: null,
+              child: Icon(Icons.arrow_back, size: 32, color: Colors.grey),
+            ),
           if (hasNext || nextRoom.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.arrow_forward, size: 32, color: MuseumColors.green),
+            OutlinedButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 // use the screen's context here, the popup's is gone once it closes
@@ -65,6 +89,7 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
                   showRoomChangePopup(context, nextRoom);
                 }
               },
+              child: const Icon(Icons.arrow_forward, size: 32, color: MuseumColors.green),
             ),
         ],
       );
@@ -78,10 +103,20 @@ void showRoomChangePopup(BuildContext context, String roomName) {
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        title: Text('Entering $roomName'),
+        icon: const Icon(Icons.meeting_room, size: 48, color: MuseumColors.maroon),
+        // "Now entering" small on top, room name big underneath
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Now entering', style: TextStyle(fontSize: 18, color: MuseumColors.muted)),
+            Text(roomName, textAlign: TextAlign.center, style: const TextStyle(fontSize: 32)),
+          ],
+        ),
+        // picture of the new room, same as on the room cards
+        content: MuseumImage(width: 260, height: 180, reference: roomName),
+        actionsAlignment: MainAxisAlignment.center,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.arrow_forward, size: 32, color: MuseumColors.green),
+          OutlinedButton(
             onPressed: () {
               Navigator.pop(dialogContext);
 
@@ -97,6 +132,7 @@ void showRoomChangePopup(BuildContext context, String roomName) {
               final firstArtifact = Storage.data.artifactsOfRoom(roomName).first;
               showArtifactPopup(navigator.context, firstArtifact);
             },
+            child: const Icon(Icons.arrow_forward, size: 32, color: MuseumColors.green),
           ),
         ],
       );
