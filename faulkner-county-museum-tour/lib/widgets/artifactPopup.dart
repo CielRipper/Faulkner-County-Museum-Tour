@@ -5,13 +5,23 @@ import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
 import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 
+/// Room names in tour order, sorted by their index in Firestore
+/// (the same order as the Rooms screen). Rooms without an index go last.
+List<String> roomsInOrder() {
+  final rooms = Storage.data.rooms.values
+      .where((room) => room.name != 'Unassigned')
+      .toList();
+  rooms.sort((a, b) => (a.index ?? 999).compareTo(b.index ?? 999));
+  return rooms.map((room) => room.name).toList();
+}
+
 /// Finds the next room after [roomName] that has artifacts.
 /// Returns '' if there isn't one.
 String findNextRoom(String roomName) {
-  final roomNames = Storage.data.rooms.keys.toList();
+  final roomNames = roomsInOrder();
   for (int r = roomNames.indexOf(roomName) + 1; r < roomNames.length; r++) {
     final name = roomNames[r];
-    if (name != 'Unassigned' && Storage.data.artifactsOfRoom(name).isNotEmpty) {
+    if (Storage.data.artifactsOfRoom(name).isNotEmpty) {
       return name;
     }
   }
@@ -40,7 +50,7 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
           children: [
             Expanded(child: Text(artifact.name)),
             IconButton(
-              icon: const Icon(Icons.close, size: 32, color: Colors.red),
+              icon: const Icon(Icons.close, size: 32, color: MuseumColors.maroon),
               onPressed: () => Navigator.pop(dialogContext),
             ),
           ],

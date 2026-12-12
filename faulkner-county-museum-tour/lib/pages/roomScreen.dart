@@ -19,7 +19,9 @@ class RoomScreen extends StatelessWidget {
     final List<Room> rooms = Storage.data.rooms.values
         .where((room) => room.name != 'Unassigned')
         .toList();
-    rooms.sort((a, b) => a.index!.compareTo(b.index!),);
+    // Sort by the index field in Firestore.
+    // Rooms without an index go to the end instead of crashing.
+    rooms.sort((a, b) => (a.index ?? 999).compareTo(b.index ?? 999));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Faulkner County Museum')
