@@ -88,17 +88,17 @@ class Data{
     }
   }
 
-  void assignReference(Artifact artifact, int ref){
+  Future<void> assignReference(Artifact artifact, int ref) async{
     if(artifactsByRef.containsKey(ref)){
       removeReference(ref: ref);
     }
     artifactsByRef[ref] = artifact;
     artifact.ref = ref;
     if (Storage.appState != null) {
-      Storage.appState!.writeArtifact(artifact);
+      await Storage.appState!.writeArtifact(artifact);
     }
   }
-  void removeReference({Artifact? artifact, int? ref}){
+  Future<void> removeReference({Artifact? artifact, int? ref}) async{
     Artifact? changedArtifact;
     if(artifact != null && artifactsByRef.containsKey(artifact.ref)){
       artifactsByRef.remove(artifact.ref);
@@ -111,7 +111,7 @@ class Data{
       artifactsByRef.remove(ref);
     }
     if (changedArtifact != null && Storage.appState != null) {
-      Storage.appState!.writeArtifact(changedArtifact);
+      await Storage.appState!.writeArtifact(changedArtifact);
     }
   }
 
@@ -162,6 +162,13 @@ class Data{
     roomB.index = temp;
     await Storage.appState!.updateRoom(roomA);
     await Storage.appState!.updateRoom(roomB);
+  }
+
+  Future<void> deleteArtifact(Artifact artifact) async{
+    artifacts.remove(artifact.name);
+    artifact.removeFrom(artifact.room);
+    await removeReference(artifact: artifact);
+    await Storage.appState!.removeArtifact(artifact);
   }
 
   // void dumpLocal(){
