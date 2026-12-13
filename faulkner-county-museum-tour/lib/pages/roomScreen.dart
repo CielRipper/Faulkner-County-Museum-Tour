@@ -24,7 +24,8 @@ class RoomScreen extends StatelessWidget {
     rooms.sort((a, b) => (a.index ?? 999).compareTo(b.index ?? 999));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Faulkner County Museum')
+        title: const Text('Faulkner County Museum'),
+        actions: const [ModeratorButton()],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -3,6 +3,7 @@ import 'package:faulkner_county_museum_tour/pages/artifactScreen.dart';
 import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
 import 'package:faulkner_county_museum_tour/widgets/artifactPopup.dart';
+import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 
 /// Guests type the number on an exhibit sign to jump to that artifact.
 /// Numbers come from Jack's reference system (Storage.getArtifactByRef).
@@ -66,7 +67,10 @@ class _KeypadScreenState extends State<KeypadScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Find an Exhibit')),
+      appBar: AppBar(
+        title: const Text('Find an Exhibit'),
+        actions: const [ModeratorButton()],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
