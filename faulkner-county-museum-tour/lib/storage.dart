@@ -160,6 +160,8 @@ class Data{
     int temp = roomA.index ?? 0;
     roomA.index = roomB.index ?? 0;
     roomB.index = temp;
+    await Storage.appState!.updateRoom(roomA);
+    await Storage.appState!.updateRoom(roomB);
   }
 
   // void dumpLocal(){
