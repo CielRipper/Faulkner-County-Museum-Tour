@@ -156,6 +156,12 @@ class Data{
     rooms.remove(room.name);
   }
 
+  Future<void> swapRoomIndex(Room roomA, Room roomB) async{
+    int temp = roomA.index ?? 0;
+    roomA.index = roomB.index ?? 0;
+    roomB.index = temp;
+  }
+
   // void dumpLocal(){
   //   Storage.appState!.dumpLocalData(this);
   // }

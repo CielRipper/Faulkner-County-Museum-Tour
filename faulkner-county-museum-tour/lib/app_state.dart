@@ -244,6 +244,27 @@ class ApplicationState extends ChangeNotifier{
       );
     });
   }
+  Future<void> updateRoom(Room room) async{
+    await _requireAdmin();
+    final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(room.name);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final snapshot = await transaction.get(roomDoc);
+      final existing = snapshot.data()?['artifacts'];
+      final artifacts = existing is Iterable
+      ? List<Map<String, dynamic>>.from(
+          existing.map((item) => Map<String, dynamic>.from(item as Map))
+        )
+        : <Map<String, dynamic>>[];
+      transaction.set(
+        roomDoc,
+        {
+          'artifacts': artifacts,
+          'index': Storage.data.rooms[room.name]!.index!
+        }
+      );
+    });
+  }
 
   Future<void> clearCollection(String path) async {
     await _requireAdmin();
