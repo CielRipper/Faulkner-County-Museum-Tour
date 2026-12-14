@@ -23,6 +23,8 @@ Future<void> main() async {
     },
     builder: (context, child) => MaterialApp(
       title: 'Faulkner County Museum Tour',
+      // beta testers said the red DEBUG banner hid the next room arrow
+      debugShowCheckedModeBanner: false,
       theme: buildMuseumTheme(),
       // NavBar holds the Info, Rooms, and Keypad tabs, so the bar is always showing
       home: const NavBar(),

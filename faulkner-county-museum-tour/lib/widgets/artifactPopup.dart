@@ -3,6 +3,7 @@ import 'package:faulkner_county_museum_tour/objects/artifact.dart';
 import 'package:faulkner_county_museum_tour/pages/artifactScreen.dart';
 import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
+import 'package:faulkner_county_museum_tour/widgets/adminDialogs.dart';
 import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 
 /// Room names in tour order, sorted by their index in Firestore
@@ -68,6 +69,40 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
               if (artifact.ref != null)
                 Text('Exhibit #${artifact.ref}', style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(artifact.description),
+              // moderators can edit or delete this artifact
+              if (Storage.data.isAdmin) ...[
+                const Divider(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    TextButton.icon(
+                      key: const Key('edit_artifact'),
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                        showArtifactEditor(
+                          context,
+                          roomName: artifact.room,
+                          artifact: artifact,
+                        );
+                      },
+                      icon: const Icon(Icons.edit),
+                      label: const Text('Edit'),
+                    ),
+                    TextButton.icon(
+                      key: const Key('delete_artifact'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: MuseumColors.maroon,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                        confirmDeleteArtifact(context, artifact);
+                      },
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
