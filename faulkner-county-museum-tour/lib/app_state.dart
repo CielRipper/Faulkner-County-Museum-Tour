@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'storage.dart';
+import 'museumContent.dart';
 
 
 class ApplicationState extends ChangeNotifier{
@@ -292,6 +293,38 @@ class ApplicationState extends ChangeNotifier{
         }
       );
     });
+  }
+
+    /// Replaces every room in Firestore with the museum's starting content
+  /// (lib/museumContent.dart). One batch, so it all saves or nothing does.
+  Future<void> loadMuseumContent() async {
+    await _requireAdmin();
+    final roomsCollection = FirebaseFirestore.instance.collection('rooms');
+    final existing = await roomsCollection.get();
+    final newNames = museumContent.map((room) => room.name).toSet();
+    final batch = FirebaseFirestore.instance.batch();
+
+    // remove old rooms that aren't part of the new content
+    for (final doc in existing.docs) {
+      if (!newNames.contains(doc.id)) batch.delete(doc.reference);
+    }
+
+    for (int r = 0; r < museumContent.length; r++) {
+      final room = museumContent[r];
+      batch.set(roomsCollection.doc(room.name), {
+        'index': r,
+        'artifacts': [
+          for (int a = 0; a < room.artifacts.length; a++)
+            {
+              'name': room.artifacts[a].name,
+              'description': room.artifacts[a].description,
+              'reference': room.artifacts[a].ref,
+              'index': a,
+            },
+        ],
+      });
+    }
+    await batch.commit();
   }
 
   Future<void> clearCollection(String path) async {
