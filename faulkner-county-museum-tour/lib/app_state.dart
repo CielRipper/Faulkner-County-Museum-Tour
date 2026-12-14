@@ -295,7 +295,13 @@ class ApplicationState extends ChangeNotifier{
     });
   }
 
-    /// Replaces every room in Firestore with the museum's starting content
+  /// Deletes a room and every artifact inside it (they're stored in the room's document).
+  Future<void> deleteRoom(String roomName) async {
+    await _requireAdmin();
+    await FirebaseFirestore.instance.collection('rooms').doc(roomName).delete();
+  }
+
+  /// Replaces every room in Firestore with the museum's starting content
   /// (lib/museumContent.dart). One batch, so it all saves or nothing does.
   Future<void> loadMuseumContent() async {
     await _requireAdmin();
