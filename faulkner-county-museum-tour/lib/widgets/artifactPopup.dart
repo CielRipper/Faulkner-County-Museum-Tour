@@ -65,6 +65,24 @@ void showArtifactPopup(BuildContext context, Artifact artifact) {
               // placeholder until we have real photos
               Center(child: MuseumImage(width: 200, height: 150, reference:artifact.ref.toString())),
               const SizedBox(height: 16),
+              // highlighted by museum staff
+              if (artifact.important)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Icon(Icons.star, color: MuseumColors.maroon, size: 20),
+                      SizedBox(width: 6),
+                      Text(
+                        'Museum highlight',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: MuseumColors.maroon,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               // the number on the exhibit sign
               if (artifact.ref != null)
                 Text('Exhibit #${artifact.ref}', style: const TextStyle(fontWeight: FontWeight.bold)),

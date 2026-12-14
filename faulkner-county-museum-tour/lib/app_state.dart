@@ -90,6 +90,7 @@ class ApplicationState extends ChangeNotifier{
                           if(reference is int && reference >= 0){
                             tempArtifactsByRef[reference] = tempArtifact;
                             tempArtifact.ref = reference;
+                            tempArtifact.important = artifact['important'] == true;
                           }
                           final index = artifact['index'];
                           final insertIndex = index is int && index >= 0
@@ -207,6 +208,7 @@ class ApplicationState extends ChangeNotifier{
         'description': artifact.description,
         'name': artifact.name,
         'reference': artifact.ref ?? -1,
+        'important': artifact.important,
         'index': (localIndex != null && localIndex >= 0)
             ? localIndex
             : (existingIndex == -1 ? artifacts.length : existingIndex),

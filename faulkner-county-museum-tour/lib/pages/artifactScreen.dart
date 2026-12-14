@@ -47,7 +47,12 @@ class ArtifactScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                     child: Row(
-                      children: [
+                        children: [
+                        if (artifact.important)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 6),
+                            child: Icon(Icons.star, color: MuseumColors.maroon, size: 22),
+                          ),
                         Expanded(
                           child: Text(
                             artifact.name,

@@ -8,6 +8,7 @@ class Artifact{
   String description;
   String room;
   int? ref;
+  bool important = false;
 
   void moveTo(String newRoomID){
     final oldRoomID = room;

@@ -137,6 +137,11 @@ class Data{
     await Storage.appState!.writeArtifact(artifact, oldName: oldName);
   }
 
+  Future<void> setImportant(Artifact artifact, bool important) async{
+    artifact.important = important;
+    await Storage.appState!.writeArtifact(artifact);
+  }
+
   Future<void> editDescription(Artifact artifact, String desc) async{
     artifact.description = desc;
     await Storage.appState!.writeArtifact(artifact);

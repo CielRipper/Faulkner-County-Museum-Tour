@@ -78,6 +78,7 @@ Future<void> showArtifactEditor(
       TextEditingController(text: artifact?.description ?? '');
   final codeController =
       TextEditingController(text: artifact?.ref?.toString() ?? '');
+      bool important = artifact?.important ?? false;
 
   final saved = await showDialog<bool>(
     context: context,
@@ -117,6 +118,16 @@ Future<void> showArtifactEditor(
                 ),
                 const SizedBox(height: 12),
                 _codeField(codeController, artifact?.name),
+                const SizedBox(height: 4),
+                StatefulBuilder(
+                  builder: (context, setState) => SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Mark as important'),
+                    value: important,
+                    activeColor: MuseumColors.maroon,
+                    onChanged: (value) => setState(() => important = value),
+                  ),
+                ),
               ],
             ),
           ),
@@ -139,6 +150,7 @@ Future<void> showArtifactEditor(
         throw Exception('an artifact named $name already exists');
       }
       if (code != null) await Storage.data.assignReference(created, code);
+      if (important) await Storage.data.setImportant(created, true);
     } else {
       // Firestore updates replace the objects in Storage, so grab the current one
       final original = artifact!;
@@ -152,6 +164,9 @@ Future<void> showArtifactEditor(
         } else {
           await Storage.data.assignReference(current, code);
         }
+      }
+      if (important != current.important) {
+        await Storage.data.setImportant(current, important);
       }
       if (name != current.name) {
         await Storage.data.editTitle(current, name);
