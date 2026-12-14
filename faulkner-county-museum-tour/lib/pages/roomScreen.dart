@@ -54,10 +54,16 @@ class RoomScreen extends StatelessWidget {
               ),
             ),
             // moderators can move rooms up / down in the tour and rename them
-            if (isAdmin)
+              if (isAdmin)
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  // delete sits on the far left, away from the other buttons
+                  IconButton(
+                    tooltip: 'Delete room',
+                    icon: const Icon(Icons.delete_outline, color: MuseumColors.maroon),
+                    onPressed: () => confirmDeleteRoom(context, rooms[i]),
+                  ),
+                  const Spacer(),
                   IconButton(
                     tooltip: 'Move up',
                     icon: const Icon(Icons.arrow_upward),

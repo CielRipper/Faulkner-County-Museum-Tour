@@ -351,3 +351,42 @@ Future<void> swapRooms(BuildContext context, Room a, Room b) async {
     if (context.mounted) showAdminMessage(context, 'Could not move room: $error');
   }
 }
+
+/// Asks twice-over before deleting [room], since its artifacts go with it.
+Future<void> confirmDeleteRoom(BuildContext context, Room room) async {
+  final count = Storage.data.artifactsOfRoom(room.name).length;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        icon: const Icon(Icons.warning_amber_rounded, size: 40, color: MuseumColors.maroon),
+        title: Text('Delete ${room.name}?'),
+        content: Text(
+          count == 0
+              ? 'This removes the room from the tour for everyone.'
+              : 'This also deletes the $count artifact${count == 1 ? '' : 's'} in this room. '
+                  'This can\'t be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: MuseumColors.maroon),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete Room'),
+          ),
+        ],
+      );
+    },
+  );
+  if (yes != true) return;
+
+  try {
+    await Storage.appState!.deleteRoom(room.name);
+    if (context.mounted) showAdminMessage(context, 'Deleted ${room.name}');
+  } catch (error) {
+    if (context.mounted) showAdminMessage(context, 'Could not delete room: $error');
+  }
+}

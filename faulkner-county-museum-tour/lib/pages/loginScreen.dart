@@ -29,6 +29,43 @@ class _LoginScreenState extends State<LoginScreen> {
     Storage.data.addAdmin(email);
   }
 
+  /// Asks first, since this replaces every room and artifact.
+  Future<void> _loadContent() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Load museum content?'),
+        content: const Text(
+            'This replaces all rooms and artifacts with the tour from the docent handbook.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Load'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await Storage.appState!.loadMuseumContent();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Museum content loaded')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not load content: $error')),
+        );
+      }
+    }
+  }
+
   Future<void> _signIn() async {
     setState(() {
       _loading = true;
@@ -93,6 +130,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                       child: const Text('Sign Out'),
                     ),
+                    if (Storage.data.isAdmin) ...[
+                      const SizedBox(height: 24),
+                      // fills Firestore with the museum's starting tour (lib/museumContent.dart)
+                      OutlinedButton.icon(
+                        key: const Key('load_content'),
+                        icon: const Icon(Icons.museum_outlined),
+                        label: const Text('Load museum content'),
+                        onPressed: _loadContent,
+                      ),
+                    ],
                     if (Storage.data.isAdmin)
                       TextField(
                         controller: _adminBoxController,

@@ -32,12 +32,19 @@ class MuseumImage extends StatelessWidget {
       width: width,
       color: MuseumColors.placeholder,
       alignment: Alignment.center,
+      // looks for <reference>.png, then <reference>.jpg, else just the placeholder color
       child: Image.asset(
         "assets/images/${reference}.png",
         height: height,
         width: width ?? double.infinity,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+        errorBuilder: (context, error, stackTrace) => Image.asset(
+          "assets/images/${reference}.jpg",
+          height: height,
+          width: width ?? double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+        ),
       ),
     );
 
