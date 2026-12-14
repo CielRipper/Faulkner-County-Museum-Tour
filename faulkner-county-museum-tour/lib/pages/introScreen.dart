@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:faulkner_county_museum_tour/pages/loginScreen.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
+import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 
 /// First screen: museum header, a short history, how the tour works,
 /// visit info, and buttons to start as a guest or sign in as a moderator.
@@ -136,32 +137,6 @@ class IntroScreen extends StatelessWidget {
                         icon: const Icon(Icons.explore_outlined, size: 26),
                         label: const Text('Start the Tour as a Guest'),
                       ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        key: const Key('intro_moderator'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: MuseumColors.maroon,
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(
-                            color: MuseumColors.maroon,
-                            width: 1.5,
-                          ),
-                          minimumSize: const Size.fromHeight(60),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                        ),
-                        icon: const Icon(
-                          Icons.admin_panel_settings_outlined,
-                          size: 26,
-                        ),
-                        label: const Text('Moderator Sign In'),
-                      ),
                     ],
                   ),
                 ),
@@ -180,9 +155,26 @@ class _Header extends StatelessWidget {
   const _Header();
 
   @override
+    @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
+    // Stack so the moderator icon can sit in the top right corner
+    return Stack(
+      // passthrough keeps the maroon band full width
+      fit: StackFit.passthrough,
+      children: [
+        _headerContent(context, text),
+        Positioned(
+          top: MediaQuery.of(context).padding.top + 4,
+          right: 4,
+          child: const ModeratorButton(color: Colors.white),
+        ),
+      ],
+    );
+  }
+
+  Widget _headerContent(BuildContext context, TextTheme text) {
     return Container(
       color: MuseumColors.maroon,
       padding: EdgeInsets.fromLTRB(

@@ -42,17 +42,17 @@ ThemeData buildMuseumTheme() {
         );
 
   return base.copyWith(
-    textTheme: body.copyWith(
+      textTheme: body.copyWith(
       // Headings (Arvo)
-      headlineSmall: heading(body.headlineSmall, 26),
-      titleLarge: heading(body.titleLarge, 22),
-      titleMedium: heading(body.titleMedium, 18),
-      // Body text (Lora), a little larger than the defaults
-      titleSmall: body.titleSmall?.copyWith(fontSize: 16),
-      bodyLarge: body.bodyLarge?.copyWith(fontSize: 18),
-      bodyMedium: body.bodyMedium?.copyWith(fontSize: 16),
-      bodySmall: body.bodySmall?.copyWith(fontSize: 14),
-      labelLarge: body.labelLarge?.copyWith(fontSize: 16),
+      headlineSmall: heading(body.headlineSmall, 28),
+      titleLarge: heading(body.titleLarge, 24),
+      titleMedium: heading(body.titleMedium, 20),
+      // Body text (Lora), larger than the defaults so it's easy to read
+      titleSmall: body.titleSmall?.copyWith(fontSize: 18),
+      bodyLarge: body.bodyLarge?.copyWith(fontSize: 20),
+      bodyMedium: body.bodyMedium?.copyWith(fontSize: 18),
+      bodySmall: body.bodySmall?.copyWith(fontSize: 16),
+      labelLarge: body.labelLarge?.copyWith(fontSize: 18),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: MuseumColors.maroon,

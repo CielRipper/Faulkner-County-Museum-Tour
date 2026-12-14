@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:faulkner_county_museum_tour/app_state.dart';
+import 'package:faulkner_county_museum_tour/pages/loginScreen.dart';
+import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
 
 /// Shows an asset image, or a linen-colored placeholder if there's
@@ -48,6 +52,37 @@ class MuseumImage extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) => placeholder,
             ),
+    );
+  }
+}
+
+/// Shield icon in the top right of each tab's main screen that opens
+/// Moderator Sign In. It's filled in when an admin is signed in.
+class ModeratorButton extends StatelessWidget {
+  const ModeratorButton({super.key, this.color});
+
+  /// Icon color. Leave empty to use the app bar's color (white).
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    // rebuild when someone signs in or out
+    context.watch<ApplicationState>();
+    final isAdmin = Storage.data.isAdmin;
+
+    return IconButton(
+      key: const Key('moderator_button'),
+      tooltip: isAdmin ? 'Moderator (signed in)' : 'Moderator Sign In',
+      icon: Icon(
+        isAdmin
+            ? Icons.admin_panel_settings
+            : Icons.admin_panel_settings_outlined,
+        size: 28,
+        color: color,
+      ),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      ),
     );
   }
 }
