@@ -162,63 +162,87 @@ class ApplicationState extends ChangeNotifier{
     }, SetOptions(merge: true));
   }
 
-  Future<void> writeArtifact(Artifact artifact, {String? oldRoom}) async {
+  /// Saves [artifact] into its room's document.
+  /// [oldRoom]: the room it's moving out of, if it moved.
+  /// [oldName]: its name before a rename, so the entry is replaced in place.
+  Future<void> writeArtifact(Artifact artifact, {String? oldRoom, String? oldName}) async {
     await _requireAdmin();
-    final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(artifact.room);
+    final roomsCollection = FirebaseFirestore.instance.collection('rooms');
+    final roomDoc = roomsCollection.doc(artifact.room);
+    final moving = oldRoom != null && oldRoom != artifact.room;
+    final oldRoomDoc = moving ? roomsCollection.doc(oldRoom) : null;
+    final lookupName = oldName ?? artifact.name;
+
+    List<Map<String, dynamic>> artifactList(DocumentSnapshot<Map<String, dynamic>> snapshot) {
+      final existing = snapshot.data()?['artifacts'];
+      return existing is Iterable
+          ? List<Map<String, dynamic>>.from(
+              existing.map((item) => Map<String, dynamic>.from(item as Map)),
+            )
+          : <Map<String, dynamic>>[];
+    }
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
-      if (oldRoom != null && oldRoom != artifact.room) {
-        final oldRoomDoc = FirebaseFirestore.instance.collection('rooms').doc(oldRoom);
-        final oldSnapshot = await transaction.get(oldRoomDoc);
-        final oldExisting = oldSnapshot.data()?['artifacts'];
-        final oldArtifacts = oldExisting is Iterable
-            ? List<Map<String, dynamic>>.from(
-                oldExisting.map((item) => Map<String, dynamic>.from(item as Map)),
-              )
-            : <Map<String, dynamic>>[];
-        oldArtifacts.removeWhere((item) => item['name'] == artifact.name);
+      // Firestore transactions need every read done before any write
+      final snapshot = await transaction.get(roomDoc);
+      final oldSnapshot = oldRoomDoc == null ? null : await transaction.get(oldRoomDoc);
 
-        if (Storage.data.rooms.containsKey(oldRoom) && oldArtifacts.isNotEmpty) {
-          transaction.set(
-            oldRoomDoc,
-            {'artifacts': oldArtifacts},
-            SetOptions(merge: true),
-          );
+      // take it out of the old room (delete the old room if it's now empty)
+      if (oldRoomDoc != null && oldSnapshot != null) {
+        final oldArtifacts = artifactList(oldSnapshot);
+        oldArtifacts.removeWhere((item) => item['name'] == lookupName);
+        if (oldArtifacts.isNotEmpty) {
+          transaction.set(oldRoomDoc, {'artifacts': oldArtifacts}, SetOptions(merge: true));
         } else {
           transaction.delete(oldRoomDoc);
         }
       }
 
-      final snapshot = await transaction.get(roomDoc);
-      final existing = snapshot.data()?['artifacts'];
-      final artifacts = existing is Iterable
-          ? List<Map<String, dynamic>>.from(
-              existing.map((item) => Map<String, dynamic>.from(item as Map)),
-            )
-          : <Map<String, dynamic>>[];
+      final artifacts = artifactList(snapshot);
+      final existingIndex = artifacts.indexWhere((item) => item['name'] == lookupName);
+      final localIndex = Storage.data.roomOfArtifact(artifact.name)?.artifacts.indexOf(artifact.name);
 
       final updatedArtifact = <String, dynamic>{
         'description': artifact.description,
         'name': artifact.name,
         'reference': artifact.ref ?? -1,
-        'index': Storage.data.roomOfArtifact(artifact.name)?.artifacts.indexOf(artifact.name),
+        'index': (localIndex != null && localIndex >= 0)
+            ? localIndex
+            : (existingIndex == -1 ? artifacts.length : existingIndex),
       };
 
-      final existingIndex = artifacts.indexWhere(
-        (item) => item['name'] == artifact.name,
-      );
       if (existingIndex == -1) {
         artifacts.add(updatedArtifact);
       } else {
         artifacts[existingIndex] = updatedArtifact;
       }
 
+      // keep the room's tour position (local copy can be briefly out of date)
+      final roomIndex = Storage.data.rooms[artifact.room]?.index ??
+          snapshot.data()?['index'] ??
+          0;
+
       transaction.set(
         roomDoc,
-        {'artifacts': artifacts,
-        'index' : Storage.data.rooms[artifact.room]!.index!},
+        {'artifacts': artifacts, 'index': roomIndex},
         SetOptions(merge: true),
       );
+    });
+  }
+
+  /// Renames a room by copying its document to the new name and deleting the old one,
+  /// all in one transaction so nothing gets lost halfway.
+  Future<void> renameRoom(String oldName, String newName) async {
+    await _requireAdmin();
+    final roomsCollection = FirebaseFirestore.instance.collection('rooms');
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final oldSnapshot = await transaction.get(roomsCollection.doc(oldName));
+      final data = oldSnapshot.data();
+      if (data == null) {
+        throw Exception('room $oldName was not found');
+      }
+      transaction.set(roomsCollection.doc(newName), data);
+      transaction.delete(roomsCollection.doc(oldName));
     });
   }
 
@@ -239,7 +263,9 @@ class ApplicationState extends ChangeNotifier{
         roomDoc,
         {
           'artifacts': artifacts,
-          'index': Storage.data.rooms[artifact.room]!.index!
+          'index': Storage.data.rooms[artifact.room]?.index ??
+              snapshot.data()?['index'] ??
+              0
         }
       );
     });
@@ -260,7 +286,9 @@ class ApplicationState extends ChangeNotifier{
         roomDoc,
         {
           'artifacts': artifacts,
-          'index': Storage.data.rooms[room.name]!.index!
+          // use the passed-in room's index: a Firestore update can replace
+          // Storage.data.rooms mid-swap and undo the new index
+          'index': room.index ?? 0
         }
       );
     });

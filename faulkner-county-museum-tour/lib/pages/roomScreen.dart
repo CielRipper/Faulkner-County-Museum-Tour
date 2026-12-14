@@ -6,6 +6,7 @@ import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
 import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 import 'package:faulkner_county_museum_tour/pages/artifactScreen.dart';
+import 'package:faulkner_county_museum_tour/widgets/adminDialogs.dart';
 
 /// Home screen: a list of rooms.
 /// Tapping a room opens its artifacts.
@@ -22,26 +23,66 @@ class RoomScreen extends StatelessWidget {
     // Sort by the index field in Firestore.
     // Rooms without an index go to the end instead of crashing.
     rooms.sort((a, b) => (a.index ?? 999).compareTo(b.index ?? 999));
+    final isAdmin = Storage.data.isAdmin;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Faulkner County Museum'),
         actions: const [ModeratorButton()],
       ),
+      // moderators get an Add Room button
+      floatingActionButton: isAdmin
+          ? FloatingActionButton.extended(
+              key: const Key('add_room'),
+              backgroundColor: MuseumColors.green,
+              foregroundColor: Colors.white,
+              onPressed: () => showRoomAdder(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Room'),
+            )
+          : null,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           const SizedBox(height: 20),
           Text('Rooms', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 12),
-          for (final room in rooms) ...[
+          for (int i = 0; i < rooms.length; i++) ...[
             _RoomCard(
-              room: room,
+              room: rooms[i],
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => ArtifactScreen(room: room)),
+                MaterialPageRoute(builder: (_) => ArtifactScreen(room: rooms[i])),
               ),
             ),
+            // moderators can move rooms up / down in the tour and rename them
+            if (isAdmin)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: 'Move up',
+                    icon: const Icon(Icons.arrow_upward),
+                    onPressed: i == 0
+                        ? null
+                        : () => swapRooms(context, rooms[i], rooms[i - 1]),
+                  ),
+                  IconButton(
+                    tooltip: 'Move down',
+                    icon: const Icon(Icons.arrow_downward),
+                    onPressed: i == rooms.length - 1
+                        ? null
+                        : () => swapRooms(context, rooms[i], rooms[i + 1]),
+                  ),
+                  IconButton(
+                    tooltip: 'Rename room',
+                    icon: const Icon(Icons.edit),
+                    onPressed: () => showRoomRenamer(context, rooms[i]),
+                  ),
+                ],
+              ),
             const SizedBox(height: 12),
           ],
+          // room so the last card isn't hidden behind the Add Room button
+          if (isAdmin) const SizedBox(height: 80),
         ],
       ),
     );

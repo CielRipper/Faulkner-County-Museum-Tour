@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:faulkner_county_museum_tour/objects/room.dart';
 import 'package:faulkner_county_museum_tour/storage.dart';
 import 'package:faulkner_county_museum_tour/theme.dart';
+import 'package:faulkner_county_museum_tour/widgets/adminDialogs.dart';
 import 'package:faulkner_county_museum_tour/widgets/artifactPopup.dart';
 import 'package:faulkner_county_museum_tour/widgets/museumWidgets.dart';
 
@@ -83,6 +84,17 @@ class ArtifactScreen extends StatelessWidget {
         ],
       ),
       body: body,
+      // moderators get an Add Artifact button
+      floatingActionButton: Storage.data.isAdmin
+          ? FloatingActionButton.extended(
+              key: const Key('add_artifact'),
+              backgroundColor: MuseumColors.green,
+              foregroundColor: Colors.white,
+              onPressed: () => showArtifactEditor(context, roomName: room.name),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Artifact'),
+            )
+          : null,
     );
   }
 }

@@ -119,13 +119,22 @@ class Data{
     if(artifacts[title] != null){
       return;
     }
-    await Storage.appState!.removeArtifact(artifact);
-    roomOfArtifact(artifact.name)?.artifacts.remove(artifact.name);
-    roomOfArtifact(artifact.name)?.artifacts.add(title);
-    artifacts.remove(artifact.name);
+    final oldName = artifact.name;
+    // swap the name in place so the artifact keeps its spot in the room
+    final room = rooms[artifact.room];
+    if (room != null) {
+      final i = room.artifacts.indexOf(oldName);
+      if (i >= 0) {
+        room.artifacts[i] = title;
+      } else {
+        room.artifacts.add(title);
+      }
+    }
+    artifacts.remove(oldName);
     artifact.name = title;
     artifacts[title] = artifact;
-    await Storage.appState!.writeArtifact(artifact);
+    // one write that replaces the old entry (no remove first, so it can't vanish)
+    await Storage.appState!.writeArtifact(artifact, oldName: oldName);
   }
 
   Future<void> editDescription(Artifact artifact, String desc) async{
@@ -133,27 +142,13 @@ class Data{
     await Storage.appState!.writeArtifact(artifact);
   }
 
-  Future<void> editRoomTitle(Room room, String title) async{ //replaces old room entirely
-    if(room.name == title){
+  Future<void> editRoomTitle(Room room, String title) async{
+    if(room.name == title || rooms.containsKey(title)){
       return;
     }
-    List<Artifact> artifactsToChange = artifactsOfRoom(room.name);
-    Room? newRoom;
-    if(!rooms.keys.contains(title)){
-      newRoom = createRoom(title);
-    }
-    else{
-      newRoom = rooms[title];
-    }
-    newRoom!.index = room.index;
-
-    for (Artifact a in artifactsToChange){
-      await Storage.appState!.removeArtifact(a);
-      a.room = title;
-      newRoom!.artifacts.add(a.name);
-      await Storage.appState!.writeArtifact(a, oldRoom: room.name);
-    }
-    rooms.remove(room.name);
+    // copies the room's Firestore document to the new name in one transaction;
+    // the Firestore listener then reloads rooms and artifacts with the new name
+    await Storage.appState!.renameRoom(room.name, title);
   }
 
   Future<void> swapRoomIndex(Room roomA, Room roomB) async{
