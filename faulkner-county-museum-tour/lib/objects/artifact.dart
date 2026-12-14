@@ -4,8 +4,8 @@ import 'package:faulkner_county_museum_tour/storage.dart';
 class Artifact{
   Artifact({required this.name, required this.description, required this.room}): ref = null;
 
-  final String name;
-  final String description;
+  String name;
+  String description;
   String room;
   int? ref;
 

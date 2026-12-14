@@ -222,6 +222,50 @@ class ApplicationState extends ChangeNotifier{
     });
   }
 
+  Future<void> removeArtifact(Artifact artifact) async{
+    await _requireAdmin();
+    final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(artifact.room);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final snapshot = await transaction.get(roomDoc);
+      final existing = snapshot.data()?['artifacts'];
+      final artifacts = existing is Iterable
+      ? List<Map<String, dynamic>>.from(
+          existing.map((item) => Map<String, dynamic>.from(item as Map))
+        )
+        : <Map<String, dynamic>>[];
+      artifacts.removeWhere((element) => element['name'] == artifact.name,);
+      transaction.set(
+        roomDoc,
+        {
+          'artifacts': artifacts,
+          'index': Storage.data.rooms[artifact.room]!.index!
+        }
+      );
+    });
+  }
+  Future<void> updateRoom(Room room) async{
+    await _requireAdmin();
+    final roomDoc = FirebaseFirestore.instance.collection('rooms').doc(room.name);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final snapshot = await transaction.get(roomDoc);
+      final existing = snapshot.data()?['artifacts'];
+      final artifacts = existing is Iterable
+      ? List<Map<String, dynamic>>.from(
+          existing.map((item) => Map<String, dynamic>.from(item as Map))
+        )
+        : <Map<String, dynamic>>[];
+      transaction.set(
+        roomDoc,
+        {
+          'artifacts': artifacts,
+          'index': Storage.data.rooms[room.name]!.index!
+        }
+      );
+    });
+  }
+
   Future<void> clearCollection(String path) async {
     await _requireAdmin();
     final instance = FirebaseFirestore.instance;
@@ -235,16 +279,16 @@ class ApplicationState extends ChangeNotifier{
     await batch.commit();
   }
 
-  Future<void> writeAll(Data data) async{
-    for(Artifact artifact in data.artifacts.values){
-      await writeArtifact(artifact);
-    }
-  }
+  // Future<void> writeAll(Data data) async{
+  //   for(Artifact artifact in data.artifacts.values){
+  //     await writeArtifact(artifact);
+  //   }
+  // }
 
-  Future<void> dumpLocalData(Data data) async{
-    await clearCollection('rooms');
-    await writeAll(data);
-  }
+  // Future<void> dumpLocalData(Data data) async{
+  //   await clearCollection('rooms');
+  //   await writeAll(data);
+  // }
 
 
 

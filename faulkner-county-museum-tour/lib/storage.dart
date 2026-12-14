@@ -88,17 +88,17 @@ class Data{
     }
   }
 
-  void assignReference(Artifact artifact, int ref){
+  Future<void> assignReference(Artifact artifact, int ref) async{
     if(artifactsByRef.containsKey(ref)){
       removeReference(ref: ref);
     }
     artifactsByRef[ref] = artifact;
     artifact.ref = ref;
     if (Storage.appState != null) {
-      Storage.appState!.writeArtifact(artifact);
+      await Storage.appState!.writeArtifact(artifact);
     }
   }
-  void removeReference({Artifact? artifact, int? ref}){
+  Future<void> removeReference({Artifact? artifact, int? ref}) async{
     Artifact? changedArtifact;
     if(artifact != null && artifactsByRef.containsKey(artifact.ref)){
       artifactsByRef.remove(artifact.ref);
@@ -111,13 +111,69 @@ class Data{
       artifactsByRef.remove(ref);
     }
     if (changedArtifact != null && Storage.appState != null) {
-      Storage.appState!.writeArtifact(changedArtifact);
+      await Storage.appState!.writeArtifact(changedArtifact);
     }
   }
 
-  void dumpLocal(){
-    Storage.appState!.dumpLocalData(this);
+  Future<void> editTitle(Artifact artifact, String title) async{
+    if(artifacts[title] != null){
+      return;
+    }
+    await Storage.appState!.removeArtifact(artifact);
+    roomOfArtifact(artifact.name)?.artifacts.remove(artifact.name);
+    roomOfArtifact(artifact.name)?.artifacts.add(title);
+    artifacts.remove(artifact.name);
+    artifact.name = title;
+    artifacts[title] = artifact;
+    await Storage.appState!.writeArtifact(artifact);
   }
+
+  Future<void> editDescription(Artifact artifact, String desc) async{
+    artifact.description = desc;
+    await Storage.appState!.writeArtifact(artifact);
+  }
+
+  Future<void> editRoomTitle(Room room, String title) async{ //replaces old room entirely
+    if(room.name == title){
+      return;
+    }
+    List<Artifact> artifactsToChange = artifactsOfRoom(room.name);
+    Room? newRoom;
+    if(!rooms.keys.contains(title)){
+      newRoom = createRoom(title);
+    }
+    else{
+      newRoom = rooms[title];
+    }
+    newRoom!.index = room.index;
+
+    for (Artifact a in artifactsToChange){
+      await Storage.appState!.removeArtifact(a);
+      a.room = title;
+      newRoom!.artifacts.add(a.name);
+      await Storage.appState!.writeArtifact(a, oldRoom: room.name);
+    }
+    rooms.remove(room.name);
+  }
+
+  Future<void> swapRoomIndex(Room roomA, Room roomB) async{
+    int temp = roomA.index ?? 0;
+    roomA.index = roomB.index ?? 0;
+    roomB.index = temp;
+    await Storage.appState!.updateRoom(roomA);
+    await Storage.appState!.updateRoom(roomB);
+  }
+
+  Future<void> deleteArtifact(Artifact artifact) async{
+    artifacts.remove(artifact.name);
+    artifact.removeFrom(artifact.room);
+    await removeReference(artifact: artifact);
+    await Storage.appState!.removeArtifact(artifact);
+  }
+
+  // void dumpLocal(){
+  //   Storage.appState!.dumpLocalData(this);
+  // }
 
   void addAdmin(String email){
     Storage.appState!.addAdmin(email);
