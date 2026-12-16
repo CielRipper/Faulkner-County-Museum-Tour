@@ -40,9 +40,9 @@ Changes are saved to Firestore and show up for every visitor right away.
 <td align="center"><img src="screenshots/userartifactpopup.png" width="180" alt="Exhibit details"><br><sub>Exhibit details</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/usernextroompopup.png" width="180" alt="Moving to the next room"><br><sub>Moving to the next room</sub></td>
+<td align="center"><img src="screenshots/nextroompopup.png" width="180" alt="Moving to the next room"><br><sub>Moving to the next room</sub></td>
 <td align="center"><img src="screenshots/keypadenteredscreen.png" width="180" alt="Keypad lookup"><br><sub>Keypad lookup</sub></td>
-<td align="center"><img src="screenshots/keypadnotfoundscreen.png" width="180" alt="Unknown exhibit number"><br><sub>Unknown exhibit number</sub></td>
+<td align="center"><img src="screenshots/keypadnotfoundnumscreen.png" width="180" alt="Unknown exhibit number"><br><sub>Unknown exhibit number</sub></td>
 </tr>
 </table>
 
@@ -53,10 +53,10 @@ Changes are saved to Firestore and show up for every visitor right away.
 <td align="center"><img src="screenshots/modsignedoutscreen.png" width="180" alt="Moderator sign-in"><br><sub>Moderator sign-in</sub></td>
 <td align="center"><img src="screenshots/modroomscreen.png" width="180" alt="Room controls"><br><sub>Room controls</sub></td>
 <td align="center"><img src="screenshots/modartifactpopup.png" width="180" alt="Exhibit edit and delete"><br><sub>Exhibit edit and delete</sub></td>
-<td align="center"><img src="screenshots/modeditartifactpopup.png" width="180" alt="Editing an exhibit"><br><sub>Editing an exhibit</sub></td>
+<td align="center"><img src="screenshots/editartifactpopup.png" width="180" alt="Editing an exhibit"><br><sub>Editing an exhibit</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/moddeleteroompopup.png" width="180" alt="Delete confirmation"><br><sub>Delete confirmation</sub></td>
+<td align="center"><img src="screenshots/deleteroompopup.png" width="180" alt="Delete confirmation"><br><sub>Delete confirmation</sub></td>
 </tr>
 </table>
 
@@ -122,8 +122,8 @@ More screenshots are in the [`screenshots`](screenshots/) folder.
 
 ## Acknowledgments
 
-- **Ree Walker** and the **Faulkner County Historical Society**
-- **Cindy Beckman**, for her time and help throughout the project, for working with us and sharing the museum's docent handbook
+- **Ree Walker** and the **Faulkner County Historical Society**, for working with us and sharing the museum's docent handbook
+- **Cindy Beckman**, for her time and help throughout the project
 - **Dr. Mark Goadrich**, our professor for CSCI 352 at Hendrix College
 - The exhibit write-ups and photos come from the Faulkner County Museum docent handbook, which the museum shared with us for this project.
 
